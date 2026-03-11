@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>{{ company }} Dashboard</h1>
+    <a href="/logout" class="logout-btn">Logout</a>
+
+    <p><strong>Month:</strong> {{ current_month }}</p>
+    <p><strong>Country:</strong> {{ country }}</p>
+    <p><strong>Business type:</strong> {{ business_type }}</p>
+
+    <div class="stats">
+        <div class="box">
+            <h3>Total Revenue</h3>
+            <p>{{ total }} lv</p>
+        </div>
+
+        <div class="box">
+            <h3>Total Expenses</h3>
+            <p>{{ expenses }} lv</p>
+        </div>
+
+        <div class="box">
+            <h3>Profit</h3>
+            <p>{{ profit }} lv</p>
+        </div>
+
+        <div class="box">
+            <h3>Tax ({{ tax_percent }}%)</h3>
+            <p>{{ tax }} lv</p>
+        </div>
+
+        <div class="box">
+            <h3>Prediction</h3>
+            <p>{{ prediction }} lv</p>
+        </div>
+    </div>
+
+    <div class="dashboard-forms">
+        <div class="form-card">
+            <h3>Add Revenue</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_revenue">
+                <input type="number" step="0.01" name="amount" placeholder="Revenue amount" required>
+                <button type="submit">Add Revenue</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h3>Add New Expense Type</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_category">
+                <input type="text" name="group_name" placeholder="Main group" required>
+                <input type="text" name="category_name" placeholder="Subcategory name" required>
+                <button type="submit">Add Type</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h3>Add Expense</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_expense">
+
+                <select name="category_id" required>
+                    <option value="">Select expense type</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">
+                            {{ category.group_name }} - {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <input type="number" step="0.01" name="expense_amount" placeholder="Expense amount" required>
+
+                <p style="margin-top:10px; font-size:14px; color:#555;">
+                    Expenses are added below and counted only for the current month.
+                </p>
+
+                <button type="submit">Add Expense</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="charts">
+        <canvas id="chart"></canvas>
+        <canvas id="expenseChart"></canvas>
+    </div>
+
+    <div class="expense-table-card">
+        <h3>Monthly Expense Breakdown</h3>
+        <table class="expense-table">
+            <tr>
+                <th>Main Group</th>
+                <th>Subcategory</th>
+                <th>Amount</th>
+            </tr>
+            {% for row in expense_rows %}
+            <tr>
+                <td>{{ row.group_name }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.total }} lv</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <script>
+        const labels = {{ labels|tojson|safe }};
+        const values = {{ values|tojson|safe }};
+        const expenseGroupLabels = {{ expense_group_labels|tojson|safe }};
+        const expenseGroupValues = {{ expense_group_values|tojson|safe }};
+
+        const revenueCtx = document.getElementById('chart').getContext('2d');
+        const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenue',
+                    data: values,
+                    borderWidth: 2,
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+
+        new Chart(expenseCtx, {
+            type: 'pie',
+            data: {
+                labels: expenseGroupLabels,
+                datasets: [{
+                    data: expenseGroupValues,
+                    backgroundColor: [
+                        '#ef4444',
+                        '#22c55e',
+                        '#3b82f6',
+                        '#f59e0b',
+                        '#8b5cf6',
+                        '#14b8a6',
+                        '#ec4899',
+                        '#84cc16'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

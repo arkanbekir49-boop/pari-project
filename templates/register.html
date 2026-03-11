@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="center">
+        <h2>Create Company</h2>
+
+        {% if error %}
+            <p style="color:red;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <input name="company" placeholder="Company name" required>
+            <input name="email" type="email" placeholder="Email" required>
+            <input name="password" type="password" placeholder="Password" required>
+            <input name="confirm_password" type="password" placeholder="Repeat password" required>
+
+            <select name="country" required>
+                <option value="">Select country</option>
+                <option value="Bulgaria">Bulgaria</option>
+                <option value="Germany">Germany</option>
+                <option value="Romania">Romania</option>
+            </select>
+
+            <select name="business_type" required>
+                <option value="">Select business type</option>
+                <option value="services">Services</option>
+                <option value="trade">Trade</option>
+                <option value="manufacturing">Manufacturing</option>
+            </select>
+
+            <button type="submit">Create account</button>
+        </form>
+
+        <p><a href="/login">Back to login</a></p>
+    </div>
+</body>
+</html>
